@@ -18,6 +18,7 @@ MIN_CLICKS = 20
 
 
 def search_table(data):
+    # collect trip details and click counts in one row per search
     columns = ["GUID", "wcai_market", "days", "stay", "adults", "children", "rooms",
                "near7", "window", "has_tuid", "search_hour", "n_hotels_in_search"]
     groups = data.groupby(SEARCH, observed=True)
@@ -30,6 +31,7 @@ def search_table(data):
 
 
 def table_sample_flow(analysis_flow):
+    # combine preparation and analysis counts in one table
     preparation = pd.read_csv(TABLES / "sample_preparation" / "listing_flow.csv")
     # The final preparation stage is the same data as the first analysis stage.
     flow = pd.concat([preparation, analysis_flow.iloc[1:]], ignore_index=True)
@@ -39,6 +41,7 @@ def table_sample_flow(analysis_flow):
 
 
 def table_summary_statistics(data, searches):
+    # summarize hotel listings and searches at their respective levels
     listing_variables = ["clicked", "position", "price", "stars", "review_score", "review_count", "promo"]
     search_variables = ["days", "adults", "children", "rooms", "stay"]
     summaries = []
@@ -71,7 +74,7 @@ def table_summary_statistics(data, searches):
 
 
 def position_click_rates(data):
-    """Mean click rate with a GUID-clustered standard error at each position."""
+    # estimate click rates and GUID-clustered intervals at each position
     cells = data.groupby(["position", "GUID"], observed=True).clicked.agg(["sum", "size"]).reset_index()
     rows = []
     for position, group in cells.groupby("position", observed=True):
@@ -91,11 +94,13 @@ def position_click_rates(data):
 
 
 def save_figure(fig, name):
+    # save the plot as a PNG and close it
     fig.savefig(FIGURES / f"{name}.png", dpi=180, bbox_inches="tight")
     plt.close(fig)
 
 
 def figure_days_distribution(searches):
+    # plot the number of searches for each day count before check-in
     fig, ax = plt.subplots(figsize=(9, 4.8), layout="constrained")
     bins = np.arange(-.5, searches.days.max() + 1.5, 1)
     ax.hist(searches.days, bins=bins)
@@ -105,6 +110,7 @@ def figure_days_distribution(searches):
 
 
 def figure_position_counts(data):
+    # plot how many listings appear at each position
     fig, ax = plt.subplots(figsize=(8, 4.8), layout="constrained")
     counts = data.position.value_counts().sort_index()
     ax.bar(counts.index.astype(int), counts.values)
@@ -113,6 +119,7 @@ def figure_position_counts(data):
 
 
 def figure_hotels_per_search(searches):
+    # show how many hotels remain in each search
     fig, ax = plt.subplots(figsize=(8, 4.8), layout="constrained")
     counts = searches.n_hotels_in_search.value_counts().sort_index()
     ax.bar(counts.index, counts.values)
@@ -121,6 +128,7 @@ def figure_hotels_per_search(searches):
 
 
 def figure_position_clicks(data):
+    # compare click rates by position for near and far searches
     fig, ax = plt.subplots(figsize=(9, 5.2), layout="constrained")
     summaries = []
     groups = [
@@ -143,6 +151,7 @@ def figure_position_clicks(data):
 
 
 def table_time_windows(data):
+    # count searches and clicks by travel window and flag sparse windows
     table = data.groupby("window", observed=False).agg(
         searches=(SEARCH, "nunique"), rows=(SEARCH, "size"), users=("GUID", "nunique"),
         clicks=("clicked", "sum"), click_rate=("clicked", "mean"),
@@ -153,6 +162,7 @@ def table_time_windows(data):
 
 
 def figure_window_curves(data, windows):
+    # plot raw click rates and rates relative to position one in each window
     rates = data.groupby(["window", "position"], observed=True).clicked.agg(["sum", "size", "mean"]).reset_index()
     fig, axes = plt.subplots(1, 2, figsize=(13, 5), layout="constrained")
     normalized = []
@@ -178,6 +188,7 @@ def figure_window_curves(data, windows):
 
 
 def table_balance(searches):
+    # compare search characteristics between near and far trips
     values = searches[["adults", "children", "rooms", "stay", "has_tuid", "search_hour",
                        "mean_price", "mean_stars", "mean_review_score"]].copy()
     for market in sorted(searches.wcai_market.dropna().unique()):
@@ -198,6 +209,7 @@ def table_balance(searches):
 
 
 def table_ranking_composition(data, searches):
+    # compare top-five versus lower-ranked hotel attributes across near and far searches
     rows = []
     for variable in ["price", "stars", "review_score", "review_count", "promo"]:
         means = data.groupby([SEARCH, "top5"], observed=True)[variable].mean().unstack("top5")
@@ -220,6 +232,7 @@ def table_ranking_composition(data, searches):
 
 
 def figure_click_heatmap(data):
+    # show click rates and listing counts by rank band and travel window
     data = data.copy()
     bands = ["1–5", "6–10", "11–15", "16–20", "21–25"]
     data["band"] = pd.cut(data.position, [0, 5, 10, 15, 20, 25], labels=bands)
@@ -242,6 +255,7 @@ def figure_click_heatmap(data):
 
 
 def figure_market_composition(searches):
+    # plot search counts and near and far shares for each market
     markets = searches.groupby("wcai_market", observed=True).agg(
         searches=("near7", "size"), near_searches=("near7", "sum"),
     ).sort_index()
@@ -271,6 +285,7 @@ def figure_market_composition(searches):
 
 
 def main():
+    # create the descriptive tables and figures from the analysis sample
     OUTPUT.mkdir(parents=True, exist_ok=True)
     FIGURES.mkdir(parents=True, exist_ok=True)
     cleaned = load_cleaned_data()

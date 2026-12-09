@@ -75,3 +75,11 @@ Each figure has a separate function and is saved as PNG under `results/figures/`
 5. Searches by market and Near/Far shares within each market. Each search is counted once, regardless of its number of hotels. The percentage denominator is the number of searches in that market. The supporting CSV also reports each market's share of all analysis searches.
 
 Aggregate figure data are saved with the descriptive tables. Click rates in CSVs are fractions; figures show percentages. No row-level observations or identifiers are exported to `results/`.
+
+## Robustness checks
+
+Run `python3 code/04_robustness_checks.py` from the repository root after data preparation.
+
+- `results/tables/regressions/robustness_checks.csv` compares the full-sample M5 estimate with October 2009 check-ins, searches containing all 25 positions, and each of the four markets. Each row estimates Top5 × Near with search and hotel fixed effects, log price, and Top5 interactions with market and check-in month wherever these vary. Sample restrictions precede recursive singleton removal. Estimates and GUID-clustered confidence intervals are in percentage points.
+- `results/tables/regressions/market_joint_test.csv` reports the pooled M5 model's Wald F-test after adding Top5 × Near × market. The three market differences relative to Budapest are jointly tested against zero. Price and month slopes follow the pooled specification. The separate market fits allow those slopes to differ by market.
+- `results/tables/descriptive/near_far_clicks_by_search.csv` uses the descriptive sample before singleton removal. The share of searches with any click includes every search. The average fraction of clicked hotels in the top five gives each search with a click equal weight. Both measures are reported as fractions.

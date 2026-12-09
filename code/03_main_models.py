@@ -2,115 +2,16 @@
 
 import numpy as np
 import pandas as pd
-from scipy.stats import t
 
 from config import HOTEL, SEARCH, TABLES
+from regression import demean, fit_ols, remove_singletons, two_way_fe_rank
 from sample import load_cleaned_data, prepare_sample
 
 OUTPUT = TABLES / "regressions"
 
 
-def remove_singletons(data):
-    """Use the same sample in every model, excluding singleton search/hotel FEs."""
-    data = data.copy()
-    while True:
-        keep = np.ones(len(data), dtype=bool)
-        for column in [SEARCH, HOTEL]:
-            counts = data.groupby(column, observed=True)[column].transform("size")
-            keep &= counts.to_numpy() > 1
-        if keep.all():
-            return data.reset_index(drop=True)
-        data = data.loc[keep].copy()
-
-
-def demean(values, groups, tolerance=1e-10, max_iterations=2000):
-    """Remove FE means repeatedly; one pass is not enough with two unbalanced FEs."""
-    values = np.array(values, dtype=float, copy=True)
-    counts = [np.bincount(codes) for codes in groups]
-    for iteration in range(1, max_iterations + 1):
-        largest_mean = 0.
-        for codes, sizes in zip(groups, counts):
-            for column in range(values.shape[1]):
-                means = np.bincount(codes, weights=values[:, column]) / sizes
-                largest_mean = max(largest_mean, np.abs(means).max())
-                values[:, column] -= means[codes]
-        if largest_mean < tolerance:
-            return values, iteration
-    raise RuntimeError("Fixed effects did not converge; no estimates were saved.")
-
-
-def two_way_fe_rank(search_codes, hotel_codes):
-    """Rank = searches + hotels - connected components of the search–hotel graph."""
-    n_searches = search_codes.max() + 1
-    n_hotels = hotel_codes.max() + 1
-    parent = np.arange(n_hotels)
-    first_hotel = np.full(n_searches, -1)
-
-    def root(hotel):
-        while parent[hotel] != hotel:
-            parent[hotel] = parent[parent[hotel]]
-            hotel = parent[hotel]
-        return hotel
-
-    for search, hotel in zip(search_codes, hotel_codes):
-        if first_hotel[search] == -1:
-            first_hotel[search] = hotel
-        else:
-            parent[root(hotel)] = root(first_hotel[search])
-    components = len({root(hotel) for hotel in range(n_hotels)})
-    return n_searches + n_hotels - components
-
-
-def fit_ols(y, x, names, clusters, fe_rank, original_scales):
-    """OLS on demeaned data; CR1 counts the full model rank, including absorbed FEs."""
-    n = len(y)
-    scales = np.sqrt(np.mean(x ** 2, axis=0))
-    candidates = np.flatnonzero(scales > 1e-8 * np.maximum(original_scales, 1))
-    standardized = x[:, candidates] / scales[candidates]
-    gram = np.dot(standardized.T, standardized) / n
-
-    # Keep the first independent column when controls are collinear.
-    independent = []
-    for column in range(len(candidates)):
-        trial = independent + [column]
-        if np.linalg.matrix_rank(gram[np.ix_(trial, trial)], tol=1e-9) > len(independent):
-            independent.append(column)
-    keep = candidates[independent]
-    dropped = [name for i, name in enumerate(names) if i not in keep]
-    x = x[:, keep] / scales[keep]
-    beta = np.linalg.lstsq(x, y, rcond=None)[0]
-    residual = y - np.dot(x, beta)
-
-    n_clusters = clusters.max() + 1
-    k = fe_rank + len(keep)
-    if n_clusters < 2 or n <= k:
-        raise ValueError("Insufficient clusters or residual degrees of freedom.")
-    scores = np.column_stack([
-        np.bincount(clusters, weights=x[:, j] * residual)
-        for j in range(x.shape[1])
-    ])
-    bread = np.linalg.inv(np.dot(x.T, x))
-    correction = n_clusters / (n_clusters - 1) * (n - 1) / (n - k)
-    meat = np.dot(scores.T, scores)
-    covariance = correction * np.dot(np.dot(bread, meat), bread)
-    covariance /= np.outer(scales[keep], scales[keep])
-    beta /= scales[keep]
-    if not np.isfinite(beta).all() or not np.isfinite(covariance).all():
-        raise RuntimeError("Nonfinite regression estimates or covariance matrix.")
-    se = np.sqrt(np.maximum(np.diag(covariance), 0))
-    statistic = beta / se
-    critical = t.ppf(.975, n_clusters - 1)
-    results = pd.DataFrame({
-        "term": [names[i] for i in keep], "estimate": beta, "cluster_se": se,
-        "t_statistic": statistic, "p_value": 2 * t.sf(np.abs(statistic), n_clusters - 1),
-        "ci_low": beta - critical * se, "ci_high": beta + critical * se,
-    })
-    for column in ["estimate", "cluster_se", "ci_low", "ci_high"]:
-        results[column + "_pp"] = results[column] * 100
-    return results, k, dropped
-
-
 def build_regressors(data):
+    # build the predictors and specify which ones each model uses
     top5 = data.top5.to_numpy(float)
     near = data.near7.to_numpy(float)
     x = pd.DataFrame({
@@ -161,6 +62,7 @@ def build_regressors(data):
 
 
 def write_latex_table(coefficients, comparison):
+    # format the six models as a LaTeX table for the report
     lines = [
         r"\begin{tabular}{lrrrrrr}", r"\hline",
         r" & M1 & M2 & M3 & M4 & M5 & M6 \\", r"\hline",
@@ -185,6 +87,7 @@ def write_latex_table(coefficients, comparison):
 
 
 def main():
+    # fit the six models on a common sample and save the results
     OUTPUT.mkdir(parents=True, exist_ok=True)
     data, _ = prepare_sample(load_cleaned_data())
     before = len(data)

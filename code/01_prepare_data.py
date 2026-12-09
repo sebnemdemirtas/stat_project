@@ -20,7 +20,7 @@ from config import (
 
 
 def records(path: Path) -> Iterator[list[str]]:
-    """Read quoted CSV records, including embedded newlines in search keys."""
+    # read one CSV record at a time and strip the search key prefix
     with path.open(newline="", encoding="utf-8") as stream:
         for index, fields in enumerate(csv.reader(stream, strict=True), 1):
             if len(fields) != EXPECTED_FIELDS:
@@ -31,7 +31,7 @@ def records(path: Path) -> Iterator[list[str]]:
 
 
 def load_raw(path: Path, columns: list[str]) -> pd.DataFrame:
-    """Dictionary-encode each chunk, preserving original field values for deduplication."""
+    # load the raw fields in chunks so they fit in memory
     chunks = []
     reader = records(path)
     while rows := list(islice(reader, CHUNK_SIZE)):
@@ -46,7 +46,7 @@ def load_raw(path: Path, columns: list[str]) -> pd.DataFrame:
 
 
 def clean(path: Path) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
-    """Remove identical raw rows, type fields, and flag unresolved repeated hotel listings."""
+    # remove exact duplicates, convert field types and flag repeated listings
     sql = SCHEMA.read_text(encoding="cp1252").split("CREATE TABLE `clickstream`")[0]
     schema = dict(re.findall(r"^  `([^`]+)` (\w+)", sql, re.M))
     if len(schema) != EXPECTED_FIELDS:
@@ -111,9 +111,11 @@ def clean(path: Path) -> tuple[pd.DataFrame, dict, pd.DataFrame]:
 
 
 def prepare_listings(data, columns):
+    # merge action records and keep one listing per search and hotel
     log = []
 
     def record(stage, frame):
+        # log how many rows and searches remain at this step
         rows = len(frame)
         searches = frame[SEARCH].nunique()
         clicks = (frame.clicked if "clicked" in frame else
@@ -181,6 +183,7 @@ def prepare_listings(data, columns):
 
 
 def main():
+    # prepare the listings and save the cleaning summaries
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--input", type=Path, default=DEFAULT_INPUT)
     path = parser.parse_args().input

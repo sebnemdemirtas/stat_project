@@ -14,6 +14,7 @@ models = importlib.import_module("03_main_models")
 
 class MainModelTests(unittest.TestCase):
     def test_two_way_ols_and_cluster_covariance(self):
+        # compare slopes and clustered errors with an explicit dummy-variable regression
         rng = np.random.default_rng(5200)
         search = np.repeat(np.arange(24), rng.integers(5, 12, size=24))
         # Two disconnected markets, with multiple hotels in each search.
@@ -51,6 +52,7 @@ class MainModelTests(unittest.TestCase):
         np.testing.assert_allclose(result.cluster_se, np.sqrt(np.diag(covariance))[:2], atol=1e-9)
 
     def test_absorbed_and_duplicate_columns(self):
+        # check that duplicate and absorbed predictors are dropped
         rng = np.random.default_rng(7)
         groups = np.repeat(np.arange(10), 6)
         x = rng.normal(size=60)
@@ -64,11 +66,13 @@ class MainModelTests(unittest.TestCase):
         self.assertEqual(dropped, ["duplicate", "absorbed"])
 
     def test_no_silent_nonconvergence(self):
+        # check that demeaning raises an error if it fails to converge
         values = np.arange(12.).reshape(6, 2)
         with self.assertRaises(RuntimeError):
             models.demean(values, [np.array([0, 0, 0, 1, 1, 1])], max_iterations=1)
 
     def test_recursive_singleton_removal(self):
+        # check that dropping one singleton also removes any new singletons
         data = pd.DataFrame({
             models.SEARCH: [0, 0, 1, 1, 2, 2, 3, 3],
             models.HOTEL: [0, 1, 1, 2, 2, 0, 3, 0],

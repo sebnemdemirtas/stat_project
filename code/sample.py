@@ -10,6 +10,7 @@ WINDOWS = ["0–3", "4–7", "8–14", "15–30", "31–60", "61+"]
 
 
 def load_cleaned_data():
+    # load the prepared listings from Parquet or pickle
     parquet = CLEANED / "search_trans_clean.parquet"
     if parquet.exists():
         return pd.read_parquet(parquet)
@@ -17,6 +18,7 @@ def load_cleaned_data():
 
 
 def prepare_sample(data):
+    # apply the analysis filters and define the ranking and travel groups
     data = data.copy()
     data["days"] = (data.SRCH_BEGIN_USE_DATE - data.SRCH_DATETM.dt.normalize()).dt.days
     data["stay"] = (data.SRCH_END_USE_DATE - data.SRCH_BEGIN_USE_DATE).dt.days
@@ -34,6 +36,7 @@ def prepare_sample(data):
     flow = []
 
     def record(stage):
+        # record the sample size and click rate after each filter
         flow.append({
             "stage": stage, "rows": len(data), "searches": data[SEARCH].nunique(),
             "users": data.GUID.nunique(), "hotels": data[HOTEL].nunique(),
