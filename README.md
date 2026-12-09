@@ -5,6 +5,7 @@ This project examines whether the difference in click rates between the first fi
 ## Repository layout
 
 - `code/` holds the data preparation and analysis scripts.
+- `report/main.tex` is the LaTeX source for the project report.
 - `data/` holds local inputs and intermediate datasets. Git ignores this entire directory.
 - `results/figures/` holds figures for the report.
 - `results/tables/` holds aggregate results for the report.

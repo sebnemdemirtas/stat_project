@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,booktabs}
+\usepackage[hidelinks]{hyperref}
+
+\title{Do Last-Minute Hotel Searches Concentrate Clicks at the Top of the Results Page?}
+\author{Sebnem Demirta\c{s}}
+\date{STAT 5200}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+% Introduce the research question and briefly connect it to the ranking literature.
+
+\section{Data}
+% Describe the Expedia sample, unit of observation, filters, and click definition.
+
+\section{Empirical Strategy}
+% Define h (hotel), s (search), the seven-day cutoff, and the top-five indicator.
+\begin{equation}
+  \mathrm{Click}_{hs} = \alpha_s + \mu_h + \beta_1 \mathrm{Top5}_{hs}
+  + \beta_2 (\mathrm{Top5}_{hs} \times \mathrm{Near}_s)
+  + \gamma \log(\mathrm{Price}_{hs}) + \varepsilon_{hs}.
+\end{equation}
+% Explain the interaction coefficient and why standard errors are clustered by user.
+
+\section{Results}
+% Present click rates by rank and lead time, then interpret the regression estimates.
+% Discuss sensitivity to destination and check-in month.
+Analysis code: \url{https://github.com/sebnemdemirtas/stat_project}.
+
+\section{Conclusion and Limitations}
+% Answer the question and discuss the short search window and observational ranking.
+
+\end{document}
