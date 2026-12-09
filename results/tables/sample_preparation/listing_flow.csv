@@ -1,0 +1,9 @@
+stage,rows,searches,rows_removed,searches_removed
+clean_base,1404702,55617,0,0
+nonmissing_search_hotel_keys,1404698,55617,4,0
+first_page,775263,35009,629435,20608
+expedia_picks,650061,30696,125202,4313
+position_or_price_conflict,630320,30186,19741,510
+other_display_conflict,629340,30151,980,35
+merge_action_records,626731,30151,2609,0
+position_collision,625710,30124,1021,27
