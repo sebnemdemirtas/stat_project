@@ -75,3 +75,38 @@ Each figure has a separate function and is saved as PNG under `results/figures/`
 5. Searches by market and Near/Far shares within each market. Each search is counted once, regardless of its number of hotels. The percentage denominator is the number of searches in that market. The supporting CSV also reports each market's share of all analysis searches.
 
 Aggregate figure data are saved with the descriptive tables. Click rates in CSVs are fractions; figures show percentages. No row-level observations or identifiers are exported to `results/`.
+
+## Main regressions
+
+```sh
+python3 code/03_main_models.py
+```
+
+The regression script uses only NumPy, pandas, and SciPy. `sample.py` shares the analysis-sample rules between descriptive analysis and regressions; importing it does not run either analysis. All six models use one common sample after recursively removing observations belonging to singleton search or hotel fixed effects: 530,195 listings, 21,729 searches, and 10,745 GUID clusters. This removes 181 observations from the descriptive sample. Singleton removal is an estimation step; the 10-hotel eligibility rule is applied before it, not reapplied afterward.
+
+| Model | Specification |
+| --- | --- |
+| M1 | Market FE, Top5, Near, Top5 × Near, log price |
+| M2 | Search FE, Top5, Top5 × Near, log price |
+| M3 (primary) | M2 + hotel FE; the proposal specification |
+| M4 | M3 + Top5 × market |
+| M5 | M4 + Top5 × check-in month |
+| M6 | M5 + hotel attributes and interactions of hotel attributes and log price with Near |
+
+Market and Near main effects are absorbed by search FE in M2–M6. Budapest and October 2009 are the reference categories for the additional Top5 slopes. M6 controls are stars, review score, log(1 + review count), and promo. Missing attributes are filled with zero and accompanied by missing indicators, so the sample does not change across specifications. Attribute values, missing indicators, and log price in the additional Near interactions are centered at the common sample means. Consequently, the M6 Top5 × Near coefficient is evaluated at common-sample mean covariates, rather than at an unrealistic zero-price reference. Collinear or completely absorbed controls are dropped explicitly and listed in the comparison CSV.
+
+The script removes fixed effects by alternating group-mean subtraction from both the outcome and every regressor until convergence (tolerance 1e-10). It solves OLS with `numpy.linalg.lstsq`. GUID-level score sums produce the clustered covariance matrix. The CR1 correction is `G/(G−1) × (N−1)/(N−K)`, where K is the full model rank, including absorbed fixed effects. Two-way FE rank accounts for disconnected search–hotel graph components. P-values and 95% confidence intervals use t(G−1). This full-rank convention gives slightly larger SEs than the earlier exploratory estimates, which used fixest's default convention excluding cluster-nested FE from the correction; coefficients are unchanged. The covariance formula follows the standard [cluster sandwich calculation](https://www.statsmodels.org/stable/_modules/statsmodels/stats/sandwich_covariance.html).
+
+Outputs under `results/tables/regressions/`:
+
+- `main_model_comparison.csv`: the six interaction estimates, GUID-clustered SEs, confidence intervals, p-values, sample counts, and model settings. Effect columns are in percentage points.
+- `main_model_coefficients.csv`: all estimated slopes, in probability units and percentage points.
+- `main_models.tex`: a six-column LaTeX table for the report, with percentage-point coefficients and clustered SEs. The table contains a `tabular` environment; add a caption and notes in the report when including it.
+
+These are conditional associations, not causal effects. The primary model remains M3; other columns assess specification sensitivity. Confidence intervals are pointwise and not adjusted for comparisons across models.
+
+To check the NumPy implementation against explicit dummy-variable OLS on a small unbalanced panel, including clustered covariance, disconnected FE groups, collinearity, singleton removal, and convergence failure:
+
+```sh
+python3 -m unittest discover -s tests -v
+```
