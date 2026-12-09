@@ -116,10 +116,15 @@ def prepare_listings(data, columns):
     def record(stage, frame):
         rows = len(frame)
         searches = frame[SEARCH].nunique()
+        clicks = (frame.clicked if "clicked" in frame else
+                  frame.CLICK_THRU_TYP_ID.astype("string").isin(["3402", "3404", "3406"]))
         log.append({
             "stage": stage,
             "rows": rows,
             "searches": searches,
+            "users": frame.GUID.nunique(),
+            "hotels": frame[HOTEL].nunique(),
+            "click_rate": clicks.mean(),
             "rows_removed": log[-1]["rows"] - rows if log else 0,
             "searches_removed": log[-1]["searches"] - searches if log else 0,
         })

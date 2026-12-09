@@ -1,0 +1,23 @@
+panel,category,unit,count,denominator,share
+missing_values,clicked,listing,0,530376,0.0
+missing_values,position,listing,0,530376,0.0
+missing_values,price,listing,0,530376,0.0
+missing_values,stars,listing,9752,530376,0.018386955669185634
+missing_values,review_score,listing,71528,530376,0.13486281430532301
+missing_values,review_count,listing,71528,530376,0.13486281430532301
+missing_values,promo,listing,0,530376,0.0
+missing_values,days,search,0,21730,0.0
+missing_values,adults,search,0,21730,0.0
+missing_values,children,search,0,21730,0.0
+missing_values,rooms,search,0,21730,0.0
+missing_values,stay,search,0,21730,0.0
+market,Manhattan,search,6490,21730,0.2986654394845835
+market,Cancun,search,6441,21730,0.2964104924068109
+market,Budapest,search,4462,21730,0.2053382420616659
+market,Paris,search,4337,21730,0.19958582604693972
+near7,Far (8+),search,17716,21730,0.8152784169351127
+near7,Near (0–7),search,4014,21730,0.18472158306488726
+clicks_per_search,0,search,16762,21730,0.7713759779107225
+clicks_per_search,1,search,3374,21730,0.15526921306948918
+clicks_per_search,2,search,888,21730,0.040865163368614815
+clicks_per_search,3+,search,706,21730,0.032489645651173495
