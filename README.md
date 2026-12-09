@@ -68,7 +68,7 @@ Tables are saved under `results/tables/descriptive/`:
 
 Each figure has a separate function and is saved as PNG under `results/figures/`, using Matplotlib's default colors:
 
-1. Three separate PNGs: `figure_01a_days_distribution` (one-day bins over the full range, without an inset), `figure_01b_position_counts`, and `figure_01c_hotels_per_search`. Days and hotel counts are search-weighted; a bin at zero days counts searches for check-in on the same calendar date.
+1. Figure 1 has four PNGs. `figure_01a_days_distribution` counts searches in one-day bins, `figure_01b_position_counts` counts listings by position, and `figure_01c_hotels_per_search` shows hotels per search. The exploratory `figure_01d_searches_with_clicks` overlays the number of searches with at least one hotel click on the same daily histogram as 1a. Day zero counts searches for same-day check-in.
 2. Click rates at positions 1–25 for Near searches (0–7 days) and Far searches (8+ days), with 95% GUID-clustered confidence intervals. Each group and position uses its represented GUIDs, an intercept-only cluster variance with G/(G−1) correction, and t(G−1) critical values. Displayed bounds are clipped to [0, 1].
 3. Position curves by travel window: raw rates and rates divided by that window's position-1 rate. The normalization is descriptive, can be noisy, and is undefined if the position-1 rate is zero or unavailable. It is not an adjusted estimate of a position effect.
 4. A position-band × travel-window heatmap with click rates and listing counts. Color intensity uses Matplotlib's default colormap.

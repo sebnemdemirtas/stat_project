@@ -127,6 +127,24 @@ def figure_hotels_per_search(searches):
     save_figure(fig, "figure_01c_hotels_per_search")
 
 
+def figure_searches_with_clicks(searches):
+    # count all searches and those with a click for each day before check-in
+    days = np.arange(searches.days.max() + 1)
+    bins = np.arange(-.5, searches.days.max() + 1.5, 1)
+    clicked = searches.loc[searches.clicks.gt(0), "days"]
+    counts = clicked.value_counts().reindex(days, fill_value=0)
+
+    fig, ax = plt.subplots(figsize=(9, 4.8), layout="constrained")
+    ax.hist(searches.days, bins=bins, alpha=.4, label="All searches")
+    ax.plot(days, counts, linewidth=1.5, label="Searches with at least one click")
+    ax.set(title="Searches with at least one hotel click by days to check-in",
+           xlabel="Calendar days from search to check-in", ylabel="Number of searches")
+    ax.legend()
+    fig.supxlabel(f"{len(clicked):,} of {len(searches):,} searches had at least one hotel click "
+                  f"({len(clicked) / len(searches):.1%}).", fontsize=10)
+    save_figure(fig, "figure_01d_searches_with_clicks")
+
+
 def figure_position_clicks(data):
     # compare click rates by position for near and far searches
     fig, ax = plt.subplots(figsize=(9, 5.2), layout="constrained")
@@ -299,6 +317,7 @@ def main():
     figure_days_distribution(searches)
     figure_position_counts(data)
     figure_hotels_per_search(searches)
+    figure_searches_with_clicks(searches)
     figure_position_clicks(data)
     figure_window_curves(data, windows)
     figure_click_heatmap(data)
