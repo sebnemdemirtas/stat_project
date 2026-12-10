@@ -11,6 +11,11 @@
 \fi
 \usepackage{amsmath,booktabs,graphicx}
 \usepackage[hidelinks]{hyperref}
+% Use the author-year label in the text and an unnumbered reference list.
+\makeatletter
+\renewcommand{\@cite}[2]{#1\if@tempswa, #2\fi}
+\renewcommand{\@biblabel}[1]{}
+\makeatother
 \IfFileExists{results/tables/regressions/main_models.tex}
   {\newcommand{\resultsdir}{results}}
   {\newcommand{\resultsdir}{../results}}
@@ -37,4 +42,28 @@ Two travelers can request the same destination on the same day and face quite di
 We ask whether the gap in click probability between positions 1--5 and positions 6--25 on Expedia's first results page differs between searches made within a week of check-in and those made farther ahead. We call this gap the \textit{top-five advantage}. Travelers booking farther ahead could click more hotels throughout the page, raising click rates in both upper and lower positions. The question is how much more often an upper listing receives a click than a lower listing within each booking window, and how that gap compares across windows.
 
 Our primary model finds a larger advantage for travelers searching farther ahead. The strength of the evidence depends on how the analysis accounts for the destinations and travel months represented in each group. 
+
+\section{Literature Review}
+The effects of search result rankings have been studied extensively in marketing, economics, and operations management literature. The starting point of this project, \cite{fong}, runs experiments to find that shoppers take position into account for two reasons: Items near the top are easier to check, and shoppers may expect them to be better matches due to the platform's algorithm. Both explanations may help why the first five hotels on Expedia gets more clicks. We can not identify the mechanism behind a click but our data our data let us compare that advantage across booking windows.
+
+Similar to us, \cite{ursu} uses an Expedia data. They do field experiments to conclude that changing a listing's rank affects which hotels are inspected. Among hotels already inspected, rank has not been observed to have an effect on purchase. This motivates our study since understanding the mechanisms behind a click may lead to different ranking algorithms. Additionally, \cite{delossantos} show how sorting and filtering shape the set of hotels a traveler considers. We therefore limit our analysis to one type of sorting to minimize the difference in behaviors caused by different ranking types.
+
+The affect of travel timing on hotel search is also studied. Using hotel clickstream data, \cite{chenyao}  models the cost of inspecting a listing as a function of its position and the number of days until check-in. Our study asks a related question about the observed clicks: Does the advantage of appearing in the first five positions vary with the time remaining before the stay?
+
+\section*{AI Use Disclosure}
+In this project, OpenAI Codex is utilized as a supportive tool to write and debug Python code, discuss model results, and revise parts of this report, in line with the course syllabus. The overall project, analysis, and conclusions reflect my own understanding and judgment.
+
+\begin{thebibliography}{}
+\bibitem[Chen and Yao (2017)]{chenyao}
+Chen Y, Yao S (2017) Sequential search with refinement: Model and application with click-stream data. \href{https://doi.org/10.1287/mnsc.2016.2557}{\textit{Management Sci.} 63(12):4345--4365}.
+
+\bibitem[De los Santos and Koulayev (2017)]{delossantos}
+De los Santos B, Koulayev S (2017) Optimizing click-through in online rankings with endogenous search refinement. \href{https://doi.org/10.1287/mksc.2017.1036}{\textit{Marketing Sci.} 36(4):542--564}.
+
+\bibitem[Fong et~al. (2026)]{fong}
+Fong J, Natan OR, Pantle R (2026) Consumer inferences from product rankings: The role of beliefs in search behavior. \href{https://doi.org/10.1287/mnsc.2025.00761}{\textit{Management Sci.}, doi:10.1287/mnsc.2025.00761}.
+
+\bibitem[Ursu (2018)]{ursu}
+Ursu RM (2018) The power of rankings: Quantifying the effect of rankings on online consumer search and purchase decisions. \href{https://doi.org/10.1287/mksc.2017.1072}{\textit{Marketing Sci.} 37(4):530--552}.
+\end{thebibliography}
 \end{document}
