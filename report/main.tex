@@ -43,6 +43,7 @@ We ask whether the gap in click probability between positions 1--5 and positions
 
 Our primary model finds a larger advantage for travelers searching farther ahead. The strength of the evidence depends on how the analysis accounts for the destinations and travel months represented in each group. 
 
+
 \section{Literature Review}
 The effects of search result rankings have been studied extensively in marketing, economics, and operations management literature. The starting point of this project, \cite{fong}, runs experiments to find that shoppers take position into account for two reasons: Items near the top are easier to check, and shoppers may expect them to be better matches due to the platform's algorithm. Both explanations may help why the first five hotels on Expedia gets more clicks. We can not identify the mechanism behind a click but our data our data let us compare that advantage across booking windows.
 
@@ -50,6 +51,49 @@ Similar to us, \cite{ursu} uses an Expedia data. They do field experiments to co
 
 The affect of travel timing on hotel search is also studied. Using hotel clickstream data, \cite{chenyao}  models the cost of inspecting a listing as a function of its position and the number of days until check-in. Our study asks a related question about the observed clicks: Does the advantage of appearing in the first five positions vary with the time remaining before the stay?
 
+
+\section{Data}
+\subsection{From search records to hotel listings}
+We accessed the the Expedia search and transaction file through Wharton's iWRDS Data Catalog. \cite{iwrds} contains 1,546,296 records from the dates October 1--16, 2009. The raw dataset shows the search, displayed hotels and their properties such as ranking, nightly price, and any recorded action for 4 destinations (Budapest, Manhattan, Cancun and Paris). Customer's click results in different clicking actions: opening a hotel's details, viewing pricing, and making a purchase. The types of clicks are also included. The unit of analysis is one hotel listing in one search. The click indicator of the hotel equals one if any of these actions occurred and zero otherwise.
+
+Table~\ref{tab:flow} summarizes how we processed the records to become listings. We remove exact duplicates and require search and hotel identifiers. One page of results have 25 listings, so we decided to work with the first 25 results since moving to the second page introduces different mechanisms. If records disagree about where a hotel appeared, what it cost, or another displayed characteristic, we assume data is not fully correct and exclude that search. When only the recorded actions differ, we combined them. Also searches that assign two hotels to the same position are excluded. Appendix~\ref{app:flow} elaborates the number of remaining rows at each step.
+
+\begin{table}[!htbp]\centering
+\caption{From raw records to the common regression sample}\label{tab:flow}
+\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Stage & Rows & Searches \\\midrule
+Raw search and transaction records & 1,546,296 & 55,617 \\
+First page under Expedia Picks & 650,061 & 30,696 \\
+Distinct listings after display and position checks & 625,710 & 30,124 \\
+Valid travel dates, stay, and nightly price & 539,194 & 25,472 \\
+Eligible listings in the descriptive sample & 530,376 & 21,730 \\
+Common sample for all six regressions & 530,195 & 21,729 \\\bottomrule
+\end{tabular}
+\end{table}
+
+As the data is further prepared for the regression, lines without valid dates, check-in on or after the search date, at least one night, and a positive finite price are also deleted. We retain positions 1--25 and require a user cookie identifier (GUID), at least ten eligible hotels, and representation in both rank groups. 
+
+\subsection{Booking windows and recorded clicks}
+To study the affect of lead time to booking, a search is defined as \textit{Near} when check-in is zero to seven calendar days away, including same-day arrivals, and \textit{Far} when it is eight or more days away. In the data, the median lead time is 36 days. Near searches request an average stay of 2.68 nights, compared with 4.18 nights for Far searches. The groups also differ by destination. Manhattan and Cancun contribute almost the same number of searches, yet 24.5\% of Manhattan searches are Near compared with 9.3\% in Cancun (Appendix~\ref{app:markets}). This imbalance motivates allowing the top-five advantage to vary by market.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.90\linewidth]{figure_01d_searches_with_clicks.png}
+\caption{Searches by days to check-in. Each bar counts all eligible searches at that lead time. The line counts searches with at least one clicked hotel.}\label{fig:hist}
+\end{figure}
+
+In Figure~\ref{fig:hist}, 4,968 of 21,730 searches (22.9\%) had at least one clicked hotel. This occurred in 813 of 4,014 Near searches (20.3\%) and 4,155 of 17,716 Far searches (23.5\%). At the listing level, 1.52\% of listings received a click. A search counts once in the histogram and contributes up to 25 listings to the regression. We observe that even the probability of receiving one click in the overall search is low. The searches without clicks are still kept in our model to describe click probability across all eligible listings. 
+
+
+
+
+
+
+
+
+
+
+%%%%%%%%%
 \section*{AI Use Disclosure}
 In this project, OpenAI Codex is utilized as a supportive tool to write and debug Python code, discuss model results, and revise parts of this report, in line with the course syllabus. The overall project, analysis, and conclusions reflect my own understanding and judgment.
 
@@ -65,5 +109,69 @@ Fong J, Natan OR, Pantle R (2026) Consumer inferences from product rankings: The
 
 \bibitem[Ursu (2018)]{ursu}
 Ursu RM (2018) The power of rankings: Quantifying the effect of rankings on online consumer search and purchase decisions. \href{https://doi.org/10.1287/mksc.2017.1072}{\textit{Marketing Sci.} 37(4):530--552}.
+
+\bibitem[Expedia data (n.a.)]{iwrds}
+Wharton AI \& Analytics Initiative (n.d.) Expedia, from AI at Wharton. \textit{iWRDS Data Catalog}, University of Pennsylvania. November, 2026, \url{https://ai-analytics.wharton.upenn.edu/iwrds-data-catalog/}.
+
+
 \end{thebibliography}
+
+\clearpage
+\appendix
+\section{Sample construction by step}\label{app:flow}
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Step completed & Rows remaining & Searches remaining \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Clean records and reconstruct listings}} \\
+Read raw CSV & 1,546,296 & 55,617 \\
+Remove 141,594 exact duplicates & 1,404,702 & 55,617 \\
+Standardize missing fields and flag missing travel dates & 1,404,702 & 55,617 \\
+Require search and hotel identifiers & 1,404,698 & 55,617 \\
+Keep page 1 & 775,263 & 35,009 \\
+Keep Expedia Picks (sort code 0) & 650,061 & 30,696 \\
+Exclude searches with a position or price conflict & 630,320 & 30,186 \\
+Exclude searches with another display conflict & 629,340 & 30,151 \\
+Merge records differing only in actions & 626,731 & 30,151 \\
+Exclude searches with two hotels at one position & 625,710 & 30,124 \\
+\midrule
+\multicolumn{3}{@{}l}{\textit{Select the analysis sample}} \\
+Require search, check-in, and check-out dates & 569,315 & 27,584 \\
+Require check-in on or after the search date & 567,400 & 27,493 \\
+Require at least one night & 564,010 & 27,340 \\
+Require positive, finite nightly price & 539,194 & 25,472 \\
+Keep positions 1--25 & 539,194 & 25,472 \\
+Require a GUID (user cookie identifier) & 539,194 & 25,472 \\
+Require at least 10 eligible hotels per search & 530,376 & 21,730 \\
+Require both rank groups (descriptive sample) & 530,376 & 21,730 \\
+Remove singleton search or hotel fixed effects & \textbf{530,195} & \textbf{21,729} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+\section{Market composition and market estimates}\label{app:markets}
+\begin{figure}[htbp]\centering
+\includegraphics[width=.92\linewidth]{figure_05_market_composition.png}
+\caption{Search volume and the proportion of Near and Far searches within each market. Each eligible search counts once.}
+\end{figure}
+
+\begin{table}[!htbp]\centering
+\caption{Near minus Far difference in the top-five advantage by market}
+\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Market & Searches & Difference (pp) & 95\% CI (pp) & $p$ \\\midrule
+Budapest  & 4,462 & $-0.60$ & $[-1.39,0.19]$ & 0.136 \\
+Cancun    & 6,441 & $-0.17$ & $[-1.26,0.92]$ & 0.759 \\
+Manhattan & 6,490 & $-0.36$ & $[-0.84,0.12]$ & 0.140 \\
+Paris     & 4,336 & $+0.23$ & $[-0.41,0.87]$ & 0.488 \\\bottomrule
+\end{tabular}
+\end{table}
+
+Each market regression includes search and hotel fixed effects, log price, and Top5 interactions with check-in month. Intervals use GUID-clustered standard errors. Figure counts use the descriptive sample. The table uses the regression sample.
+
+
 \end{document}
