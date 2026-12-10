@@ -22,13 +22,13 @@
 \graphicspath{{results/figures/}{../results/figures/}}
 \linespread{1.24}
 \raggedbottom
-\title{Hotel Search on Expedia: The Role of Ranking and Trip Timing}
+\title{Hotel Search on Expedia: Does the Role of Ranking Vary with Time to Check-In?}
 \author{\c{S}ebnem Demirta\c{s}}
 \date{STAT 5200 Project\\December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
-A customer that is in need of a product or a service urgently may have different behavior than the customer that has time. In this study, I examine travelers' clicks on the online hotel platform Expedia's search results. Some travelers are looking for a room for this week and have less time, some are planning months ahead. I examine whether the click advantage of the first five hotels differs between searches made within seven days of check-in and those made farther ahead. In my linear probability model with search and hotel fixed effects, the top-five advantage is 0.76 percentage points for near dates and 1.22 points for more distant dates. When I allow the top-five advantage to vary by market and check-in month, the estimated difference narrows to 0.27 percentage points and its 95\% confidence interval includes zero. This study provides important insights for online platform search algorithm designers.
+A customer that is in need of a product or a service urgently may have different behavior than the customer that has time. In this study, travelers' clicks on the online hotel platform Expedia's search results are examined. Some travelers are looking for a room for this week and have less time, some are planning months ahead. I study whether the click advantage of the first five hotels differs between searches made within seven days of check-in and those made farther ahead. In my linear probability model with search and hotel fixed effects, the top-five advantage is 0.76 percentage points for near dates and 1.22 points for more distant dates. When I allow the top-five advantage to vary by market and check-in month, the estimated difference narrows to 0.27 percentage points and its 95\% confidence interval includes zero. This study provides important insights for online platform search algorithm designers.
 \end{abstract}
 
 \section{Introduction}
@@ -84,39 +84,36 @@ I define lead time as the number of calendar days between the search date and th
 
 In Figure~\ref{fig:hist}, 4,968 of 21,730 searches (22.9\%) had at least one clicked hotel. This occurred in 813 of 4,014 Near searches (20.3\%) and 4,155 of 17,716 Far searches (23.5\%). At the listing level, 1.52\% of listings received a click. A search counts once in the histogram and contributes up to 25 listings to the regression. I observe that even the probability of receiving one click in the overall search is low. The searches without clicks are still kept in my model to describe click probability across all eligible listings. 
 
-
-
 \section{Model}
-I estimate a linear probability model using ordinary least squares (OLS). For hotel $h$ in search $s$, let $\mathrm{Click}_{hs}$ denote the binary listing outcome and $\mathrm{Top5}_{hs}$ indicate positions 1--5. The primary specification, M3, is
+I design a linear probability model by ordinary least squares (OLS). For hotel $h$ in search $s$, let $\mathrm{Click}_{hs}$ denote the binary listing outcome and $\mathrm{Top5}_{hs}$ indicate positions 1--5. The primary specification, M3, is
 \begin{equation}
 \mathrm{Click}_{hs}=\alpha_s+\mu_h+\beta_1\mathrm{Top5}_{hs}
 +\beta_2(\mathrm{Top5}_{hs}\times\mathrm{Near}_s)
 +\gamma\log(\mathrm{Price}_{hs})+\varepsilon_{hs}.
 \end{equation}
- $\alpha_s$ is the search fixed effect. It gives each search its own baseline click probability. Upper and lower positions are compared on the same page, holding constant the destination, travel dates, and party making that request. All listings on a page have the same value of Near, so the search fixed effect absorbs its main effect. The hotel fixed effect $\mu_h$ captures persistent differences across properties, such as location. A separate term accounts for variation in displayed nightly prices.
+ $\alpha_s$ is the search fixed effect. It gives each search its own baseline click probability. Upper and lower positions are compared on the same page, holding constant the destination, travel dates, and party making that request. All listings on a page have the same value of Near, so the search fixed effect absorbs its main effect. $\mu_h$ is the hotel fixed affect and is for persistent differences across properties, such as location. A separate term accounts for variation in displayed nightly prices.
 
-Setting Near equal to zero gives a top-five advantage of $\beta_1$ for Far searches. Setting it equal to one gives $\beta_1+\beta_2$ for Near searches. The coefficient of interest is therefore $\beta_2$, the Near advantage minus the Far advantage. I multiply the estimated coefficients by 100 to report them in percentage points. I cluster standard errors by GUID to account for correlation across observations from the same user cookie.
+Setting Near equal to zero gives a top-five advantage of $\beta_1$ for Far searches. Setting it equal to one gives $\beta_1+\beta_2$ for Near searches. The coefficient of interest is therefore $\beta_2$, the Near advantage minus the Far advantage. Coefficients are reported in percentage points and cluster standard errors by GUID to allow outcomes from the same user cookie to be correlated.
 
 Besides the main model, I report results for different models for robustness. All of these six models use the same 530,195 listings and 10,745 GUIDs. M1 includes market fixed effects. M2 introduces search fixed effects, and M3 adds hotel fixed effects as specified in the proposal. M4 allows the top-five advantage to differ across markets. M5 also allows it to differ across check-in months. A market or month might have an especially strong upper-rank advantage even when its average click rate has been accounted for. M6 adds hotel characteristics and allows their associations with clicks to vary by booking window.
-
 
 \section{Results}
 
 \subsection{Click Rates by Rank and Booking Window}
 
-Figure~\ref{fig:rank} plots the observed click rate at each position. For example, in the searches labeled as 'Far', the first hotel received a click in 854 of 17,714 eligible listings at that position (4.82\%) and in the ones labeled as 'Near' 139 of 4,014 (3.46\%). Each rate uses the listings at its own position as the denominator. For example, if a traveler clicks only the third hotel, that search contributes a zero at position one and a one at position three.
+Figure~\ref{fig:rank} plots the observed click rate at each position. For example, in the searches labeled as 'Far', the first hotel received a click in 854 of 17,714 eligible listings at that position (4.82\%) and in the ones labeled as 'Near' 139 of 4,014 (3.46\%). Each rate uses the listings at its own position as the denominator.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.89\linewidth]{figure_02_position_clicks.png}
 \caption{Observed click rates at positions 1--25 by booking window. The intervals are pointwise 95\% confidence intervals with standard errors clustered by GUID.}\label{fig:rank}
 \end{figure}
 
-Pooling positions into the two rank groups makes the main comparison visible and useful for our research question. In Near searches, 2.28\% of top-five listings and 1.04\% of lower listings receive a click, a gap of 1.24 percentage points. The corresponding Far rates are 3.00\% and 1.21\%, a gap of 1.79 points. Click rates are higher in Far searches for both rank groups. The difference between booking windows is larger in the top five.
+Pooling positions into the two rank groups makes the main comparison visible and useful for our research question. In Near searches, 2.28\% of top-five listings and 1.04\% of lower listings receive a click, a gap of 1.24 percentage points. The corresponding Far rates are 3.00\% and 1.21\%, a gap of 1.79 points. Click rates are higher in Far searches in both rank groups, and the difference between booking windows is larger in the top five.
 
 
 \subsection{Regression Estimates of the Top-Five Advantage}
 
-Table~\ref{tab:main} shows how the estimate changes as I add different controls to the model. In M3, the Top5 coefficient of 1.223 gives the upper-versus-lower click gap for Far searches. Adding the interaction gives the gap for Near searches, $1.223-0.461=0.762$ percentage points. The first five listings have an estimated advantage in both groups. That advantage is 0.46 points smaller in Near searches (95\% confidence interval $[-0.75,-0.17]$, $p=0.002$). The confidence interval and test apply to the difference between the advantages.
+Table~\ref{tab:main} shows how the estimate changes as I add different controls to the model. In M3, the Top5 coefficient of 1.223 gives the upper-versus-lower click gap for Far searches. Adding the interaction gives the gap for Near searches, $1.223-0.461=0.762$ percentage points. Therefore, we can observe that first five listings therefore have an advantage in both groups. That advantage is 0.46 points smaller in Near searches (95\% confidence interval $[-0.75,-0.17]$, $p=0.002$. The confidence interval and test apply to the difference between the advantages.)
 
 \begin{table}[!htb]\centering
 \caption{Linear probability estimates of listing clicks}\label{tab:main}
@@ -129,7 +126,21 @@ Coefficients and GUID-clustered standard errors (in parentheses) are in percenta
 
 In all six models I address the same question: does the gap in click probability between positions 1--5 and 6--25 differ between Near and Far searches? Same listings are used among different models, so we can observe how the answer changes with the controls. The pooled model (M1) estimates a larger top-five advantage for Far searches. Comparing positions within each search (M2) gives a similar estimate. M3 is chosen as the primary model because it makes that within-search comparison while also accounting for persistent differences in hotels and the nightly prices.
 
-The destination mix differs between Near and Far searches. All Near searches have October 2009 check-in dates, while Far searches also include later months. October is therefore the only month in which I can compare the two booking windows directly. If upper-ranked hotels attract a larger click advantage in some markets or months, that mix could influence the comparison. When the advantage can vary by market (M4), it is still significantly larger for Far searches ($p=0.011$). In M5, I allow it to vary by check-in month as well, and this narrows the estimated Near minus Far difference to $-0.27$ percentage points (95\% confidence interval $[-0.62,0.08]$). Adding hotel characteristics and their interactions with Near (M6) gives a similar estimate. In all six models we see a larger top-five click advantage for Far searches. 
+The mix of destinations differs between Near and Far searches. All Near searches have October 2009 check-in dates, while Far searches also include later months. If upper-ranked hotels attract a larger click advantage in some markets or months, that mix could influence the comparison. When the advantage can vary by market (M4), it is still significantly larger for Far searches ($p=0.011$). In M5, I allow it to vary by check-in month as well, and this narrows the estimated Near minus Far difference to $-0.27$ percentage points (95\% confidence interval $[-0.62,0.08]$). Adding hotel characteristics and their interactions with Near (M6) gives a similar estimate. In all six models we see a larger top-five click advantage for Far searches. 
+
+\section{Discussion and Limitations}
+In the OLS models, we see that the first five hotels had a larger estimated click advantage when travelers searched more than a week before check-in. In the primary model, the gap in click probability between the first five hotels and those in positions 6--25 was 0.46 percentage points larger in Far searches than in Near searches. For Expedia, this insight matters when evaluating a change to its results page. As new search algorithms are developed, reporting the gap separately for Near and Far searches would help the platform interpret that change better.
+
+Rank may be endogenous in both Near and Far searches. Expedia may place a hotel near the top because it is a good match for the requested stay, and that same match may make the hotel more likely to receive a click. Even under the same ranking rule, the top five hotels could match travelers' preferences more closely in one booking window than in the other. This could explain part of the estimated difference. Knowing which information Expedia used to rank hotels for each search would help assess that possibility.
+
+Additionally, the data I have contains the searches only on October 1-16, 2009. A longer period of data collection would help separate booking window from arrival month. In the current model, October is the only check-in month with both Near and Far searches. With a full year of searches, I could compare the two windows within the same destination and arrival month, then see whether the larger Far advantage recurs across seasons.
+
+
+\section{Conclusion}
+I asked whether the first five hotels on Expedia's results page have a different click advantage depending on how far ahead a traveler searches. In the primary model, the estimated advantage is 1.22 percentage points for Far searches and 0.76 points for Near searches. The evidence for a difference is weaker once I allow the advantage to vary by market and check-in month. In this sample, the first five positions appear to matter more for clicks when the trip is farther away. A possible next step for Expedia would be to test whether changing which hotels appear in the top five also changes the share of Near and Far searches that end in a booking. Overall, how customers with different characteristics behave under the same ranking algorithm is a promising topic that can be studied under other settings.
+
+
+
 
 
 
@@ -137,6 +148,7 @@ The destination mix differs between Near and Far searches. All Near searches hav
 
 
 %%%%%%%%%
+\newpage
 \section*{AI Use Disclosure}
 In this project, OpenAI Codex is utilized as a supportive tool to write and debug Python code, discuss model results, and revise parts of this report, in line with the course syllabus. The overall project, analysis, and conclusions reflect my own understanding and judgment.
 
