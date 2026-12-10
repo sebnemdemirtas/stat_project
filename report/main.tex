@@ -100,6 +100,38 @@ Setting Near equal to zero gives a top-five advantage of $\beta_1$ for Far searc
 Besides the main model, I report results for different models for robustness. All of these six models use the same 530,195 listings and 10,745 GUIDs. M1 includes market fixed effects. M2 introduces search fixed effects, and M3 adds hotel fixed effects as specified in the proposal. M4 allows the top-five advantage to differ across markets. M5 also allows it to differ across check-in months. A market or month might have an especially strong upper-rank advantage even when its average click rate has been accounted for. M6 adds hotel characteristics and allows their associations with clicks to vary by booking window.
 
 
+\section{Results}
+
+\subsection{Click Rates by Rank and Booking Window}
+
+Figure~\ref{fig:rank} plots the observed click rate at each position. For example, in the searches labeled as 'Far', the first hotel received a click in 854 of 17,714 eligible listings at that position (4.82\%) and in the ones labeled as 'Near' 139 of 4,014 (3.46\%). Each rate uses the listings at its own position as the denominator. For example, if a traveler clicks only the third hotel, that search contributes a zero at position one and a one at position three.
+
+\begin{figure}[htbp]\centering
+\includegraphics[width=.89\linewidth]{figure_02_position_clicks.png}
+\caption{Observed click rates at positions 1--25 by booking window. The intervals are pointwise 95\% confidence intervals with standard errors clustered by GUID.}\label{fig:rank}
+\end{figure}
+
+Pooling positions into the two rank groups makes the main comparison visible and useful for our research question. In Near searches, 2.28\% of top-five listings and 1.04\% of lower listings receive a click, a gap of 1.24 percentage points. The corresponding Far rates are 3.00\% and 1.21\%, a gap of 1.79 points. Click rates are higher in Far searches for both rank groups. The difference between booking windows is larger in the top five.
+
+
+\subsection{Regression Estimates of the Top-Five Advantage}
+
+Table~\ref{tab:main} shows how the estimate changes as I add different controls to the model. In M3, the Top5 coefficient of 1.223 gives the upper-versus-lower click gap for Far searches. Adding the interaction gives the gap for Near searches, $1.223-0.461=0.762$ percentage points. The first five listings have an estimated advantage in both groups. That advantage is 0.46 points smaller in Near searches (95\% confidence interval $[-0.75,-0.17]$, $p=0.002$). The confidence interval and test apply to the difference between the advantages.
+
+\begin{table}[!htb]\centering
+\caption{Linear probability estimates of listing clicks}\label{tab:main}
+\resizebox{\linewidth}{!}{\input{\resultsdir/tables/regressions/main_models.tex}}
+\par\smallskip
+\begin{minipage}{.98\linewidth}\small
+Coefficients and GUID-clustered standard errors (in parentheses) are in percentage points. M3 is the primary model. The Top5 main effect in M4 uses Budapest as its reference market. In M5 and M6 the reference month is October.
+\end{minipage}
+\end{table}
+
+In all six models I address the same question: does the gap in click probability between positions 1--5 and 6--25 differ between Near and Far searches? Same listings are used among different models, so we can observe how the answer changes with the controls. The pooled model (M1) estimates a larger top-five advantage for Far searches. Comparing positions within each search (M2) gives a similar estimate. M3 is chosen as the primary model because it makes that within-search comparison while also accounting for persistent differences in hotels and the nightly prices.
+
+The destination mix differs between Near and Far searches. All Near searches have October 2009 check-in dates, while Far searches also include later months. October is therefore the only month in which I can compare the two booking windows directly. If upper-ranked hotels attract a larger click advantage in some markets or months, that mix could influence the comparison. When the advantage can vary by market (M4), it is still significantly larger for Far searches ($p=0.011$). In M5, I allow it to vary by check-in month as well, and this narrows the estimated Near minus Far difference to $-0.27$ percentage points (95\% confidence interval $[-0.62,0.08]$). Adding hotel characteristics and their interactions with Near (M6) gives a similar estimate. In all six models we see a larger top-five click advantage for Far searches. 
+
+
 
 
 

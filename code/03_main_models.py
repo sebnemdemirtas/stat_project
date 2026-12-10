@@ -65,15 +65,15 @@ def write_latex_table(coefficients, comparison):
     # format the six models as a LaTeX table for the report
     lines = [
         r"\begin{tabular}{lrrrrrr}", r"\hline",
-        r" & M1 & M2 & M3 & M4 & M5 & M6 \\", r"\hline",
+        r"Term (M3 notation) & M1 & M2 & M3 & M4 & M5 & M6 \\", r"\hline",
     ]
-    for term, label in [("top5", "Top5"), ("top5_near7", r"Top5 $\times$ Near"),
-                        ("log_price", "Log price")]:
+    for term, label in [("top5", r"Top5 ($\beta_1$)"), ("top5_near7", r"Top5 $\times$ Near ($\beta_2$)"),
+                        ("log_price", r"Log price ($\gamma$)")]:
         rows = coefficients.loc[coefficients.term.eq(term)].set_index("model")
         lines.append(label + " & " + " & ".join(f"{rows.loc[m, 'estimate_pp']:.3f}" for m in comparison.model) + r" \\")
         lines.append(" & " + " & ".join(f"({rows.loc[m, 'cluster_se_pp']:.3f})" for m in comparison.model) + r" \\")
-    for field, label in [("market_fe", "Market FE"), ("search_fe", "Search FE"),
-                         ("hotel_fe", "Hotel FE"), ("market_slopes", r"Top5 $\times$ market"),
+    for field, label in [("market_fe", "Market FE"), ("search_fe", r"Search FE ($\alpha_s$)"),
+                         ("hotel_fe", r"Hotel FE ($\mu_h$)"), ("market_slopes", r"Top5 $\times$ market"),
                          ("month_slopes", r"Top5 $\times$ check-in month"),
                          ("near_controls", r"Hotel controls and $X\times$ Near")]:
         lines.append(label + " & " + " & ".join("Yes" if value else "No" for value in comparison[field]) + r" \\")
