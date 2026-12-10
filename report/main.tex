@@ -24,7 +24,7 @@
 \raggedbottom
 \title{Hotel Search on Expedia: Does the Role of Ranking Vary with Time to Check-In?}
 \author{\c{S}ebnem Demirta\c{s}}
-\date{STAT 5200 Project\\December 2026}
+\date{STAT 5200 Project\\ 10 December 2026}
 \begin{document}
 \maketitle
 \begin{abstract}
@@ -47,7 +47,7 @@ My primary model finds a larger advantage for travelers searching farther ahead.
 \section{Literature Review}
 The effects of search result rankings have been studied extensively in marketing, economics, and operations management literature. The starting point of this project, \cite{fong}, runs experiments to find that shoppers take position into account for two reasons: Items near the top are easier to check, and shoppers may expect them to be better matches due to the platform's algorithm. Both explanations may help explain why the first five hotels on Expedia receive more clicks. I can not identify the mechanism behind a click but the data let me compare that advantage across booking windows.
 
-Like me, \cite{ursu} uses Expedia data. They do field experiments to conclude that changing a listing's rank affects which hotels are inspected. Among hotels already inspected, rank has not been observed to have an effect on purchase. This motivates my study since understanding the mechanisms behind a click may lead to different ranking algorithms. Additionally, \cite{delossantos} show how sorting and filtering shape the set of hotels a traveler considers. I therefore limit my analysis to one type of sorting to minimize the difference in behaviors caused by different ranking types.
+Like me, \cite{ursu} uses Expedia data. They use field experiments to conclude that changing a listing's rank affects which hotels are inspected. Among hotels already inspected, rank has not been observed to have an effect on purchase. This motivates my study since understanding the mechanisms behind a click may lead to different ranking algorithms. Additionally, \cite{delossantos} show how sorting and filtering shape the set of hotels a traveler considers. I therefore limit my analysis to one type of sorting to minimize the difference in behaviors caused by different ranking types.
 
 Using hotel clickstream data, \cite{chenyao} model the cost of inspecting a listing as a function of its position and the number of days until check-in. My study asks a related question about the observed clicks: Does the advantage of appearing in the first five positions vary with the time remaining before the stay?
 
