@@ -86,7 +86,18 @@ In Figure~\ref{fig:hist}, 4,968 of 21,730 searches (22.9\%) had at least one cli
 
 
 
+\section{Model}
+I estimate a linear probability model using ordinary least squares (OLS). For hotel $h$ in search $s$, let $\mathrm{Click}_{hs}$ denote the binary listing outcome and $\mathrm{Top5}_{hs}$ indicate positions 1--5. The primary specification, M3, is
+\begin{equation}
+\mathrm{Click}_{hs}=\alpha_s+\mu_h+\beta_1\mathrm{Top5}_{hs}
++\beta_2(\mathrm{Top5}_{hs}\times\mathrm{Near}_s)
++\gamma\log(\mathrm{Price}_{hs})+\varepsilon_{hs}.
+\end{equation}
+ $\alpha_s$ is the search fixed effect. It gives each search its own baseline click probability. Upper and lower positions are compared on the same page, holding constant the destination, travel dates, and party making that request. All listings on a page have the same value of Near, so the search fixed effect absorbs its main effect. The hotel fixed effect $\mu_h$ captures persistent differences across properties, such as location. A separate term accounts for variation in displayed nightly prices.
 
+Setting Near equal to zero gives a top-five advantage of $\beta_1$ for Far searches. Setting it equal to one gives $\beta_1+\beta_2$ for Near searches. The coefficient of interest is therefore $\beta_2$, the Near advantage minus the Far advantage. I multiply the estimated coefficients by 100 to report them in percentage points. I cluster standard errors by GUID to account for correlation across observations from the same user cookie.
+
+Besides the main model, I report results for different models for robustness. All of these six models use the same 530,195 listings and 10,745 GUIDs. M1 includes market fixed effects. M2 introduces search fixed effects, and M3 adds hotel fixed effects as specified in the proposal. M4 allows the top-five advantage to differ across markets. M5 also allows it to differ across check-in months. A market or month might have an especially strong upper-rank advantage even when its average click rate has been accounted for. M6 adds hotel characteristics and allows their associations with clicks to vary by booking window.
 
 
 
