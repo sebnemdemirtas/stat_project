@@ -54,9 +54,9 @@ The affect of travel timing on hotel search is also studied. Using hotel clickst
 
 \section{Data}
 \subsection{From search records to hotel listings}
-We accessed the the Expedia search and transaction file through Wharton's iWRDS Data Catalog. \cite{iwrds} contains 1,546,296 records from the dates October 1--16, 2009. The raw dataset shows the search, displayed hotels and their properties such as ranking, nightly price, and any recorded action for 4 destinations (Budapest, Manhattan, Cancun and Paris). Customer's click results in different clicking actions: opening a hotel's details, viewing pricing, and making a purchase. The types of clicks are also included. The unit of analysis is one hotel listing in one search. The click indicator of the hotel equals one if any of these actions occurred and zero otherwise.
+The \cite{iwrds} provides access to the Expedia search and transaction file through its iWRDS Data Catalog. The file contains 1,546,296 records from October 1--16, 2009. The raw dataset shows the search, displayed hotels and their properties such as ranking, nightly price, and any recorded action for 4 destinations (Budapest, Manhattan, Cancun and Paris). Customer's click results in different clicking actions: opening a hotel's details, viewing pricing, and making a purchase. The types of clicks are also included. The unit of analysis is one hotel listing in one search. The click indicator of the hotel equals one if any of these actions occurred and zero otherwise.
 
-Table~\ref{tab:flow} summarizes how we processed the records to become listings. We remove exact duplicates and require search and hotel identifiers. One page of results have 25 listings, so we decided to work with the first 25 results since moving to the second page introduces different mechanisms. If records disagree about where a hotel appeared, what it cost, or another displayed characteristic, we assume data is not fully correct and exclude that search. When only the recorded actions differ, we combined them. Also searches that assign two hotels to the same position are excluded. Appendix~\ref{app:flow} elaborates the number of remaining rows at each step.
+Table~\ref{tab:flow} summarizes how we processed the records to become listings. We remove exact duplicates and require search and hotel identifiers. We keep positions 1--25 on the first page of Expedia Picks, Expedia's recommended ordering, because reaching a second page requires an additional action. If records disagree about where a hotel appeared, what it cost, or another displayed characteristic, we assume data is not fully correct and exclude that search. When only the recorded actions differ, we combined them. Also searches that assign two hotels to the same position are excluded. Appendix~\ref{app:flow} elaborates the number of remaining rows at each step.
 
 \begin{table}[!htbp]\centering
 \caption{From raw records to the common regression sample}\label{tab:flow}
@@ -72,10 +72,10 @@ Common sample for all six regressions & 530,195 & 21,729 \\\bottomrule
 \end{tabular}
 \end{table}
 
-As the data is further prepared for the regression, lines without valid dates, check-in on or after the search date, at least one night, and a positive finite price are also deleted. We retain positions 1--25 and require a user cookie identifier (GUID), at least ten eligible hotels, and representation in both rank groups. 
+We keep listings with valid search, check-in, and check-out dates. We require check-in on or after the search date, a stay of at least one night, and a positive finite nightly price. We also require a user cookie identifier (GUID), at least ten eligible hotels, and representation in both rank groups. 
 
 \subsection{Booking windows and recorded clicks}
-To study the affect of lead time to booking, a search is defined as \textit{Near} when check-in is zero to seven calendar days away, including same-day arrivals, and \textit{Far} when it is eight or more days away. In the data, the median lead time is 36 days. Near searches request an average stay of 2.68 nights, compared with 4.18 nights for Far searches. The groups also differ by destination. Manhattan and Cancun contribute almost the same number of searches, yet 24.5\% of Manhattan searches are Near compared with 9.3\% in Cancun (Appendix~\ref{app:markets}). This imbalance motivates allowing the top-five advantage to vary by market.
+We define lead time as the number of calendar days between the search date and the requested check-in date. A search is defined as \textit{Near} when check-in is zero to seven calendar days away, including same-day arrivals, and \textit{Far} when it is eight or more days away. In the data, the median lead time is 36 days. Near searches request an average stay of 2.68 nights, compared with 4.18 nights for Far searches. The groups also differ by destination. Manhattan and Cancun contribute almost the same number of searches, yet 24.5\% of Manhattan searches are Near compared with 9.3\% in Cancun (Appendix~\ref{app:markets}). This imbalance motivates allowing the top-five advantage to vary by market.
 
 \begin{figure}[htbp]\centering
 \includegraphics[width=.90\linewidth]{figure_01d_searches_with_clicks.png}
@@ -110,8 +110,8 @@ Fong J, Natan OR, Pantle R (2026) Consumer inferences from product rankings: The
 \bibitem[Ursu (2018)]{ursu}
 Ursu RM (2018) The power of rankings: Quantifying the effect of rankings on online consumer search and purchase decisions. \href{https://doi.org/10.1287/mksc.2017.1072}{\textit{Marketing Sci.} 37(4):530--552}.
 
-\bibitem[Expedia data (n.a.)]{iwrds}
-Wharton AI \& Analytics Initiative (n.d.) Expedia, from AI at Wharton. \textit{iWRDS Data Catalog}, University of Pennsylvania. November, 2026, \url{https://ai-analytics.wharton.upenn.edu/iwrds-data-catalog/}.
+\bibitem[Wharton AI \& Analytics Initiative (n.d.)]{iwrds}
+Wharton AI \& Analytics Initiative (n.d.) Expedia, from AI at Wharton. \href{https://ai-analytics.wharton.upenn.edu/iwrds-data-catalog/}{\textit{iWRDS Data Catalog}}, University of Pennsylvania. Accessed November 2026.
 
 
 \end{thebibliography}
